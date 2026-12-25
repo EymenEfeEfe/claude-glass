@@ -1,5 +1,5 @@
 import QtQuick
-import qs.common
+import "../common"
 Text {
     font.family: Theme.ui
     font.pixelSize: 14

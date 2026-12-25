@@ -13,7 +13,7 @@ Rectangle {
     property var choices: []
     property var answers: ({})
     readonly property string sentence: !ask ? current?.question ?? "" : ({
-        Bash: "Claude bir komut çalıştırmak istiyor", Write: "Claude bir dosya yazmak istiyor", Edit: "Claude bir dosyayı düzenlemek istiyor",
+        Bash: "Claude bir komut çalıştırmak istiyor", PowerShell: "Claude bir komut çalıştırmak istiyor", Write: "Claude bir dosya yazmak istiyor", Edit: "Claude bir dosyayı düzenlemek istiyor",
         ExitPlanMode: "Claude planını hazırladı", WebFetch: "Claude bir sayfa açmak istiyor", WebSearch: "Claude webde arama yapmak istiyor" })[ask.tool]
         ?? "Claude şunu kullanmak istiyor: " + ask.tool
 
@@ -55,7 +55,8 @@ Rectangle {
     visible: implicitHeight > 1
     color: "transparent"
     // Commands that delete or overwrite, or run as root.
-    readonly property bool risky: ask?.tool === "Bash" && /(^|[\s;&|(])(sudo|doas|rm|dd|shred|mkfs\S*|wipefs|fdisk|parted)\s|chmod\s+-R|chown\s+-R|git\s+push\s+.*(--force|-f\b)|git\s+reset\s+--hard|git\s+clean|>\s*\/dev\/(sd|nvme)|find\s.*-delete/.test(ask.detail)
+    readonly property bool risky: ["Bash", "PowerShell"].includes(ask?.tool ?? "") && (/(^|[\s;&|(])(sudo|doas|rm|dd|shred|mkfs\S*|wipefs|fdisk|parted)\s|chmod\s+-R|chown\s+-R|git\s+push\s+.*(--force|-f\b)|git\s+reset\s+--hard|git\s+clean|>\s*\/dev\/(sd|nvme)|find\s.*-delete/.test(ask.detail)
+        || /(^|[\s;&|({])(Remove-Item|Clear-Content|Clear-RecycleBin|Format-Volume|Clear-Disk|Stop-Computer|Restart-Computer|del|erase|rd|rmdir|ri|format|diskpart|reg\s+delete)\b|-Verb\s+RunAs/i.test(ask.detail))
 
     component Words: Text {
         textFormat: Text.PlainText

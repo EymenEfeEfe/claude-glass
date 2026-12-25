@@ -1,6 +1,6 @@
 import QtQuick
-import qs.common
-import qs.glass
+import "../../common"
+import "../../glass"
 import ".."
 
 // One message as a piece of glass on the painting. `spot` is its place in the window, which the

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Effects
-import qs.common
+import "../../common"
 import ".."
 import "../../parts"
 

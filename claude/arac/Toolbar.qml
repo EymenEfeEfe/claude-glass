@@ -1,6 +1,6 @@
 import QtQuick
-import qs.common
-import qs.glass
+import "../../common"
+import "../../glass"
 import ".."
 import "../../parts"
 
@@ -27,10 +27,10 @@ Item {
 
     readonly property var tools: [
         { icon: "view_sidebar", tip: "Kenar çubuğu", show: !sidebarOpen, run: () => sidebarAsked() },
-        { icon: "search", tip: "Ara  ⌃K", show: true, run: () => paletteAsked() },
-        { icon: "palette", tip: "Tablolar  ⌃G", show: true, run: () => galleryAsked() },
-        { icon: "difference", tip: "Değişiklikler  ⌃I", show: inspectorReady && (chat?.touched.count ?? 0) > 0, badge: chat?.touched.count ?? 0, run: () => inspectorAsked() },
-        { icon: "edit_square", tip: "Yeni sohbet  ⌃N", show: !home, run: () => newAsked() }]
+        { icon: "search", tip: "Ara  Ctrl+K", show: true, run: () => paletteAsked() },
+        { icon: "palette", tip: "Tablolar  Ctrl+G", show: true, run: () => galleryAsked() },
+        { icon: "difference", tip: "Değişiklikler  Ctrl+I", show: inspectorReady && (chat?.touched.count ?? 0) > 0, badge: chat?.touched.count ?? 0, run: () => inspectorAsked() },
+        { icon: "edit_square", tip: "Yeni sohbet  Ctrl+N", show: !home, run: () => newAsked() }]
     readonly property int shown: tools.filter(t => t.show).length
 
     // Empty toolbar space moves the window.
