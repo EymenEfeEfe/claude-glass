@@ -14,6 +14,10 @@ Scope {
     property bool busy: false
     property string activity: ""          // "Düşünüyor", "Çalışıyor: ...", shown while busy
     property bool loading: false
+    // Unsent text and files, kept by the composer. Not in a WeakMap there: Qt reads keys of it that
+    // are already freed and crashes.
+    property string draftText: ""
+    property var draftFiles: []
     property bool stopping: false
     property real busySince: 0            // ms, start of the running turn
     onBusyChanged: if (busy) busySince = Date.now()
