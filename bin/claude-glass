@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Uygulamayi acar; zaten aciksa one getirir.
+#   claude-glass kur      uygulama menusune ekler
+#   claude-glass kaldir   menuden cikarir
+dir=$(dirname "$(dirname "$(realpath "$0")")")
+entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/claude-glass.desktop"
+case "$1" in
+kur)
+    mkdir -p "$(dirname "$entry")"
+    printf '%s\n' '[Desktop Entry]' Type=Application 'Name=Claude Glass' 'Comment=Claude Code icin cam arayuz' "Exec=$dir/bin/claude-glass" Icon=claude Terminal=false 'Categories=Development;' StartupWMClass=claude-glass > "$entry"
+    echo "Menuye eklendi"; exit ;;
+kaldir) rm -f "$entry"; echo "Menuden cikarildi"; exit ;;
+esac
+timeout 2 qs ipc -p "$dir/shell.qml" call app front >/dev/null 2>&1 && exit
+# claude ve onun calistiracagi komutlar bulunsun
+export PATH="$HOME/.npm-global/bin:$HOME/.local/bin:$PATH"
+command -v claude >/dev/null || { echo "claude komutu bulunamadi. Once Claude Code'u kur ve bir kere giris yap."; exit 1; }
+exec qs -n -p "$dir/shell.qml"
