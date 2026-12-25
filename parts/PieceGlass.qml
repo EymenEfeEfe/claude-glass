@@ -1,5 +1,5 @@
 import QtQuick
-import qs.glass
+import "../glass"
 LiquidGlass {
     id: glass
     required property var pieces

@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import qs.common
-import qs.glass
+import "../../common"
+import "../../glass"
 import ".."
 import "../yazi"
 import "../../parts"
@@ -237,8 +237,9 @@ Item {
     Component {
         id: folder
         Item {
-            Image { x: 16; y: 14; width: 60; height: 60; sourceSize: Qt.size(120, 120); source: Quickshell.iconPath("folder") }
-            Label { x: 20; y: 82; width: parent.width - 40; text: App.shortPath(App.folder) === "Ev" ? "Ev klasörü" : App.folder.split("/").pop(); font.pixelSize: 16; font.weight: Font.DemiBold }
+            Image { x: 16; y: 14; width: 60; height: 60; sourceSize: Qt.size(120, 120); source: Quickshell.iconPath("folder", true); visible: status === Image.Ready }
+            Icon { visible: !Quickshell.iconPath("folder", true); x: 14; y: 12; text: "folder"; size: 62; color: "#6cb6ff" }
+            Label { x: 20; y: 82; width: parent.width - 40; text: App.shortPath(App.folder) === "Ev" ? "Ev klasörü" : App.baseName(App.folder); font.pixelSize: 16; font.weight: Font.DemiBold }
             Label { x: 20; y: 104; width: parent.width - 40; text: "Claude burada çalışır"; font.pixelSize: 12; color: Look.dim }
             Pill { anchors { left: parent.left; leftMargin: 16; bottom: parent.bottom; bottomMargin: 14 } size: 30; symbol: "folder_open"; caption: "Değiştir"; onClicked: root.folderAsked() }
         }
@@ -250,7 +251,7 @@ Item {
                 id: picture
                 anchors.fill: parent
                 anchors.margins: 6
-                source: "file://" + App.paintingPath
+                source: App.fileUrl(App.paintingPath)
                 sourceSize.width: 480
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true

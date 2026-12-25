@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
-import qs.common
-import qs.glass
+import "../../common"
+import "../../glass"
 import ".."
 import "../yazi"
 
@@ -129,11 +129,11 @@ Item {
                                 height: 132
                                 Rectangle { visible: !file.picture; width: parent.width; height: 44; anchors.bottom: parent.bottom; radius: 16; color: "#b3202024"; border.color: Look.line }
                                 Icon { visible: !file.picture; x: 14; y: 100; text: "draft"; size: 20 }
-                                Text { id: label; visible: !file.picture; x: 42; y: 102; text: file.modelData.split("/").pop(); textFormat: Text.PlainText; color: "white"; font.family: Theme.ui; font.pixelSize: 13 }
+                                Text { id: label; visible: !file.picture; x: 42; y: 102; text: App.baseName(file.modelData); textFormat: Text.PlainText; color: "white"; font.family: Theme.ui; font.pixelSize: 13 }
                                 Image {
                                     anchors.fill: parent
                                     visible: file.picture
-                                    source: file.picture ? "file://" + file.modelData.split("/").map(encodeURIComponent).join("/") : ""
+                                    source: file.picture ? App.fileUrl(file.modelData) : ""
                                     sourceSize.width: 320
                                     fillMode: Image.PreserveAspectCrop
                                     asynchronous: true

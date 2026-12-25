@@ -2,6 +2,8 @@
 # Prints the last messages of one conversation as raw JSON lines (user and assistant rows only).
 import glob, json, os, sys
 
+sys.stdout.reconfigure(encoding="utf-8")
+
 path = next(iter(glob.glob(os.path.expanduser("~/.claude/projects/*/") + os.path.basename(sys.argv[1]) + ".jsonl")), None)
 rows = []
 if path:

@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Window
 import Quickshell
 import Quickshell.Io
-import qs.common
-import qs.glass
+import "../common"
+import "../glass"
 import "cerceve"
 import "mesaj"
 import "ana"
@@ -42,13 +42,14 @@ FloatingWindow {
     }
     Connections {
         target: App
+        function onFolderWanted() { desk.item?.pickFolder(App.folder) }
         function onAnyBusyChanged() {
             if (!win.visible && !App.anyBusy)
                 Qt.quit();
         }
         function onAttention(title, text) {
             if (!scene.Window.active)
-                Quickshell.execDetached(["notify-send", "-a", "Claude", "-i", "claude", title, text]);
+                desk.item?.message(title, text);
             if (!win.visible && App.open.some(c => c.waiting.length))
                 win.showWindow();
         }
@@ -65,31 +66,16 @@ FloatingWindow {
         }
     }
 
-    Process {
-        id: dialog
-        command: ["zenity", "--file-selection", "--multiple", "--separator=\n", "--title=Dosya ekle"]
-        stdout: StdioCollector { onStreamFinished: composer.attach(text.split("\n").filter(Boolean)) }
+    // Dialogs, clipboard and messages come from the system the app runs on.
+    Loader {
+        id: desk
+        source: Quickshell.env("CLAUDE_GLASS_HOST") ? "sistem/Host.qml" : "sistem/Linux.qml"
     }
-    // Paste: a picture in the clipboard becomes a file to attach, anything else is text.
-    Process {
-        id: types
-        command: ["wl-paste", "--list-types"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (!text.split("\n").includes("image/png")) {
-                    composer.paste();
-                    return;
-                }
-                picture.path = App.home + "/.cache/claude-glass/" + Date.now() + ".png";
-                picture.running = true;
-            }
-        }
-    }
-    Process {
-        id: picture
-        property string path
-        command: ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && wl-paste -t image/png > \"$1\"", "sh", path]
-        onExited: code => { if (!code) composer.attach([path]) }
+    Connections {
+        target: desk.item
+        function onFilesPicked(paths) { composer.attach(paths) }
+        function onFolderPicked(path) { App.folderPicked(path) }
+        function onNoPicture() { composer.paste() }
     }
 
     Item {
@@ -160,7 +146,7 @@ FloatingWindow {
             visible: false
             asynchronous: true
             sourceSize.width: art.decodeWidth
-            source: "file://" + App.paintingPath
+            source: App.fileUrl(App.paintingPath)
             onStatusChanged: {
                 if (status !== Image.Ready)
                     return;
@@ -261,8 +247,8 @@ FloatingWindow {
             phase: scene.phase
             centreY: scene.area.y + scene.area.height * 0.42
             dropping: drop.containsDrag
-            onAttachAsked: dialog.running = true
-            onPasteAsked: if (!picture.running) types.running = true
+            onAttachAsked: desk.item?.pickFiles()
+            onPasteAsked: desk.item?.takePicture(App.home + "/.cache/claude-glass/" + Date.now() + ".png")
         }
         // A click beside the sidebar closes it when it lies over the conversation.
         MouseArea {
@@ -317,7 +303,7 @@ FloatingWindow {
                 const files = d.urls.map(String).filter(u => u.startsWith("file:///"));
                 if (!files.length)
                     return;
-                composer.attach(files.map(u => decodeURIComponent(u.slice(7))));
+                composer.attach(files.map(App.localPath));
                 d.acceptProposedAction();
             }
         }

@@ -2,6 +2,8 @@
 # Prints the saved conversations as JSON, newest first: id, title, folder, time (ms), live (open in another program).
 import glob, json, os, sys
 
+sys.stdout.reconfigure(encoding="utf-8")
+
 HOME = os.path.expanduser("~")
 LIMIT = 60
 
@@ -45,13 +47,30 @@ def start_folder(path):
                     pass
     return ""
 
+def alive(pid):
+    if os.name != "nt":
+        os.kill(pid, 0)
+        return True
+    # os.kill(pid, 0) would send Ctrl+C there.
+    import ctypes
+    kernel = ctypes.windll.kernel32
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    handle = kernel.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return False
+    code = ctypes.c_ulong()
+    kernel.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code))
+    kernel.CloseHandle(ctypes.c_void_p(handle))
+    return code.value == 259  # STILL_ACTIVE
+
 def running():
     ids = set()
     for p in glob.glob(HOME + "/.claude/sessions/*.json"):
         try:
-            d = json.load(open(p))
-            os.kill(int(d["pid"]), 0)
-            ids.add(d["sessionId"])
+            with open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            if alive(int(d["pid"])):
+                ids.add(d["sessionId"])
         except (OSError, ValueError, KeyError):
             pass
     return ids
@@ -91,5 +110,5 @@ for path in files:
         continue
     if title:
         name = os.path.basename(path)[:-6]
-        out.append({"id": name, "title": title, "folder": folder or HOME, "time": int(os.path.getmtime(path) * 1000), "live": name in live})
+        out.append({"id": name, "title": title, "folder": (folder or HOME).replace("\\", "/"), "time": int(os.path.getmtime(path) * 1000), "live": name in live})
 json.dump(out, sys.stdout, ensure_ascii=False)

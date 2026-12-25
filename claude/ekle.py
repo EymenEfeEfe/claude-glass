@@ -2,6 +2,8 @@
 # Turns files into message blocks: pictures are sent as pictures, everything else as a path to read.
 import base64, json, os, sys
 
+sys.stdout.reconfigure(encoding="utf-8")
+
 KINDS = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
 blocks, paths = [], []
 for p in sys.argv[1:]:

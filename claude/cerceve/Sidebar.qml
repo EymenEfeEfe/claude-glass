@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
-import qs.common
-import qs.glass
+import "../../common"
+import "../../glass"
 import ".."
 import "../yazi"
 import "../../parts"
@@ -198,7 +198,7 @@ Item {
             ShapePath { strokeColor: ring.used > 0.9 ? Look.red : ring.used > 0.75 ? Look.orange : ring.used > 0 ? Look.green : "transparent"; strokeWidth: 3; capStyle: ShapePath.RoundCap; fillColor: "transparent"; PathAngleArc { centerX: 23; centerY: 23; radiusX: 21; radiusY: 21; startAngle: -90; sweepAngle: 360 * Math.min(1, ring.used) } }
         }
         Rectangle { visible: photo.status !== Image.Ready; x: 5; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; radius: 18; color: Look.fill; Icon { anchors.centerIn: parent; text: "person"; size: 22 } }
-        Image { id: photo; x: 5; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; source: "file://" + App.home + "/.face"; sourceSize.width: 96; fillMode: Image.PreserveAspectCrop; layer.enabled: true; layer.effect: MultiEffect { maskEnabled: true; maskSource: disc } }
+        Image { id: photo; x: 5; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; source: App.fileUrl(App.home + "/.face"); sourceSize.width: 96; fillMode: Image.PreserveAspectCrop; layer.enabled: true; layer.effect: MultiEffect { maskEnabled: true; maskSource: disc } }
         Rectangle { id: disc; width: 36; height: 36; radius: 18; visible: false; layer.enabled: true }
         Label { x: 58; y: 8; text: App.user; font.pixelSize: 14; font.weight: Font.DemiBold }
         Label { x: 58; y: 28; text: App.fiveHour >= 0 ? "Limit %" + Math.round(App.fiveHour * 100) + " dolu" : "Claude " + App.plan; font.pixelSize: 11; color: Look.dim }

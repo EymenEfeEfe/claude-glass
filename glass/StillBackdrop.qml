@@ -32,7 +32,7 @@ Item {
             y: -root.margin + root.shiftY
             width: parent.width + 2 * root.margin
             height: parent.height + 2 * root.margin
-            source: root.path ? "file://" + root.path : ""
+            source: root.path ? (root.path.startsWith("/") ? "file://" : "file:///") + root.path : ""
             sourceSize.width: root.decodeWidth || root.width
             fillMode: Image.PreserveAspectCrop
             asynchronous: root.background // off: the first frame already shows it, no black flash

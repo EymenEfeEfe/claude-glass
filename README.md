@@ -1,8 +1,8 @@
 # Claude Glass
 
-Claude Code için cam arayüz: Rönesans tablolarının üstünde yüzen Liquid Glass parçaları. Linux ve Wayland için, [Quickshell](https://quickshell.org) ile yazıldı.
+Claude Code için cam arayüz: Rönesans tablolarının üstünde yüzen Liquid Glass parçaları. Linux'ta [Quickshell](https://quickshell.org) ile, Windows'ta Python ve Qt ile çalışır.
 
-*A Liquid Glass desktop interface for Claude Code on Linux, floating over Renaissance paintings. The UI is in Turkish.*
+*A Liquid Glass desktop interface for Claude Code on Linux and Windows, floating over Renaissance paintings. The UI is in Turkish.*
 
 ![Açılış ekranı](ekran/acilis.jpg)
 
@@ -18,7 +18,16 @@ Claude Code için cam arayüz: Rönesans tablolarının üstünde yüzen Liquid 
 - 5 saatlik ve haftalık limit göstergesi
 - Dört tablo: Atina Okulu, Kana'da Düğün, Babil Kulesi, Karda Avcılar
 
-## Kurulum
+## Windows'ta kurulum
+Gerekenler: Windows 10 ya da 11, [Python 3.10+](https://www.python.org/downloads/) (`winget install Python.Python.3.13`) ve giriş yapılmış [Claude Code](https://claude.com/claude-code).
+
+1. Bu sayfadan **Code > Download ZIP** ile indir ve kalıcı bir klasöre çıkar.
+2. `windows\kur.bat` dosyasına çift tıkla.
+3. Başlat menüsünden **Claude Glass** aç.
+
+Klasörü taşırsan `kur.bat`'ı bir daha çalıştır. Kaldırmak için: `windows\kur.bat -Kaldir`
+
+## Linux'ta kurulum
 Gerekenler: `quickshell` (git sürümü), Qt 6, Python 3 ve giriş yapılmış [Claude Code](https://claude.com/claude-code).
 Yazı tipleri: Inter, Material Symbols Rounded, JetBrainsMono Nerd Font.
 İsteğe bağlı: `zenity` (dosya seçme), `wl-clipboard` (resim yapıştırma), `libnotify` (bildirim).
@@ -41,7 +50,7 @@ bin/claude-glass kur    # uygulama menüsüne ekler
 | `Esc` | Durdur |
 
 ## Bilinmesi gerekenler
-- Arch Linux, Hyprland ve NVIDIA üzerinde denendi, başka yerde denenmedi.
+- Linux'ta Arch, Hyprland ve NVIDIA üzerinde denendi. Windows sürümü GitHub'ın Windows makinesinde otomatik denenir, gerçek bir bilgisayarda henüz denenmedi.
 - Resmî bir Anthropic ürünü değildir. Claude, Anthropic'in markasıdır.
 - Tablolar kamu malıdır, görseller Wikimedia Commons'tan.
 - Claude ile birlikte yazıldı.

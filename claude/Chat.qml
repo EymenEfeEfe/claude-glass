@@ -203,7 +203,7 @@ Scope {
         while (at < touched.count && touched.get(at).path !== path)
             ++at;
         const old = at < touched.count ? touched.get(at) : null;
-        const row = { path, name: path.split("/").pop(), adds: (old?.adds ?? 0) + into.length, dels: (old?.dels ?? 0) + out.length, changes: (old?.changes ?? 0) + 1, diff: old ? old.diff + "\n\n" + diff : diff };
+        const row = { path, name: App.baseName(path), adds: (old?.adds ?? 0) + into.length, dels: (old?.dels ?? 0) + out.length, changes: (old?.changes ?? 0) + 1, diff: old ? old.diff + "\n\n" + diff : diff };
         if (old)
             touched.remove(at);
         touched.insert(0, row);
@@ -381,10 +381,11 @@ Scope {
         App.attention(r.tool_name === "AskUserQuestion" ? "Claude bir şey soruyor" : "Claude izin istiyor", d.title);
     }
     function describe(name: string, i: var): var {
-        const file = p => String(p ?? "").split("/").pop();
+        const file = p => App.baseName(p);
         const cut = (s, n) => { s = String(s ?? "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s };
         switch (name) {
         case "Bash": return { icon: "terminal", title: cut(i.description || i.command || "Komut", 90), detail: String(i.command ?? "") };
+        case "PowerShell": return { icon: "terminal", title: cut(i.description || i.command || "Komut", 90), detail: String(i.command ?? "") };
         case "Read": return { icon: "description", title: "Okuyor: " + file(i.file_path), detail: String(i.file_path ?? "") };
         case "Write": return { icon: "note_add", title: "Yazıyor: " + file(i.file_path), detail: String(i.file_path ?? "") + "\n\n" + String(i.content ?? "").slice(0, 6000) };
         case "Edit": return { icon: "edit", title: "Düzenliyor: " + file(i.file_path), detail: String(i.file_path ?? "") + "\n\n" + String(i.old_string ?? "").slice(0, 3000).split("\n").map(l => "- " + l).join("\n") + "\n" + String(i.new_string ?? "").slice(0, 3000).split("\n").map(l => "+ " + l).join("\n") };

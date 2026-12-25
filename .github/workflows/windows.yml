@@ -1,0 +1,52 @@
+name: windows
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  dene:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Kur
+        run: windows\kur.ps1
+      - name: Arayuzu sahte Claude ile gez
+        run: |
+          & "$env:LOCALAPPDATA\Claude Glass\python\Scripts\python.exe" windows\test\duman.py resimler
+          exit $LASTEXITCODE
+      - name: Gercek Claude Code cevap veriyor mu (giris yapmadan)
+        run: |
+          npm install -g --silent @anthropic-ai/claude-code
+          & "$env:LOCALAPPDATA\Claude Glass\python\Scripts\python.exe" windows\test\duman.py resimler --gercek
+          exit $LASTEXITCODE
+      - name: Kisayoldan ac
+        run: |
+          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Claude Glass.lnk'
+          Start-Process $link
+          Start-Sleep 12
+          Start-Process $link
+          Start-Sleep 4
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $p = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($p).CopyFromScreen(0, 0, 0, 0, $p.Size)
+          $p.Save("$pwd\resimler\4-ekran.png")
+          $open = @(Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq 'Claude')
+          "acik pencere: $($open.Count)"
+          if ($open.Count -ne 1) { exit 1 }
+          Get-Process pythonw | Stop-Process
+      - name: Kaldir
+        run: |
+          windows\kur.ps1 -Kaldir
+          if (Test-Path "$env:LOCALAPPDATA\Claude Glass\python") { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resimler
+          path: resimler

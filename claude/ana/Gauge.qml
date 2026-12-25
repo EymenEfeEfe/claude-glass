@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import qs.common
+import "../../common"
 import ".."
 import "../../parts"
 

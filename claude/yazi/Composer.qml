@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
-import qs.common
-import qs.glass
+import "../../common"
+import "../../glass"
 import ".."
 import "../mesaj"
 import "../../parts"
@@ -246,7 +246,7 @@ Item {
                         id: thumb
                         anchors.fill: parent
                         visible: chip.picture
-                        source: chip.picture ? "file://" + chip.modelData.split("/").map(encodeURIComponent).join("/") : ""
+                        source: chip.picture ? App.fileUrl(chip.modelData) : ""
                         sourceSize.width: 160
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
@@ -255,7 +255,7 @@ Item {
                     }
                     Rectangle { id: round; anchors.fill: parent; radius: 16; visible: false; layer.enabled: true }
                     Icon { visible: !chip.picture; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "draft"; size: 22 }
-                    Label { id: name; visible: !chip.picture; x: 42; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 160); text: chip.modelData.split("/").pop(); font.pixelSize: 13 }
+                    Label { id: name; visible: !chip.picture; x: 42; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 160); text: App.baseName(chip.modelData); font.pixelSize: 13 }
                     HoverHandler { id: over }
                     Rectangle {
                         anchors { top: parent.top; right: parent.right; margins: 4 }

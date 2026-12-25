@@ -6,7 +6,7 @@ import Quickshell.Io
 // The app's state: the open conversation, the saved ones, usage and settings.
 Singleton {
     id: root
-    readonly property string home: Quickshell.env("HOME")
+    readonly property string home: slashes(Quickshell.env("HOME"))
     readonly property string here: Quickshell.shellPath("claude")
     readonly property string user: { const u = Quickshell.env("USER") || ""; return u.charAt(0).toUpperCase() + u.slice(1) }
 
@@ -66,7 +66,7 @@ Singleton {
             id: memory
             property string model: "default"
             property string mode: "default"
-            property string folder: Quickshell.env("HOME")
+            property string folder: root.home
             property int painting: 0
             // Last known usage, so the gauges are not empty after a start.
             property var usage: []
@@ -109,7 +109,25 @@ Singleton {
         show(chat);
         chat.loadPast();
     }
-    function pickFolder(): void { folderDialog.running = true }
+    signal folderWanted()                 // Main opens the dialog of the system
+    function pickFolder(): void { folderWanted() }
+    function folderPicked(path: string): void {
+        if (!path)
+            return;
+        folder = slashes(path);
+        newChat();
+    }
+    // Paths are kept with forward slashes on every system.
+    function slashes(path: var): string { return String(path ?? "").replace(/\\/g, "/") }
+    function baseName(path: var): string { return slashes(path).split("/").pop() }
+    function fileUrl(path: var): string {
+        const p = slashes(path);
+        if (!p)
+            return "";
+        // "C:" has to stay as it is, everything else is encoded.
+        return (p.startsWith("/") ? "file://" : "file:///") + p.split("/").map((part, i) => i === 0 && /^[A-Za-z]:$/.test(part) ? part : encodeURIComponent(part)).join("/");
+    }
+    function localPath(url: string): string { return decodeURIComponent(url.slice(7)).replace(/^\/([A-Za-z]:)/, "$1") }
     function shortPath(path: string): string { return path === home ? "Ev" : path.startsWith(home + "/") ? "~" + path.slice(home.length) : path }
 
     function refresh(): void { lister.running = true }
@@ -117,19 +135,6 @@ Singleton {
         id: lister
         command: ["python3", "-I", root.here + "/oturumlar.py"]
         stdout: StdioCollector { onStreamFinished: { try { root.saved = JSON.parse(text) } catch (e) {} } }
-    }
-    Process {
-        id: folderDialog
-        command: ["zenity", "--file-selection", "--directory", "--title=Claude hangi klasörde çalışsın?", "--filename=" + root.folder + "/"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const p = text.trim();
-                if (!p)
-                    return;
-                root.folder = p;
-                root.newChat();
-            }
-        }
     }
     function learn(info: var): void {
         if (info.commands?.length)
