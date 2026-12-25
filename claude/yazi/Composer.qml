@@ -85,17 +85,17 @@ Item {
     readonly property real settled: Math.min(...[drop1, drop2, drop3].map(d => d.out ? Math.min(1, d.grown) : 1 - Math.min(1, d.grown)))
 
     // ---- drafts, one per conversation
-    property var drafts: new WeakMap()
     property bool restoring: false
     function remember(): void {
-        if (chat && !restoring)
-            drafts.set(chat, { text: edit.text, files });
+        if (!chat || restoring)
+            return;
+        chat.draftText = edit.text;
+        chat.draftFiles = files;
     }
     onChatChanged: {
         restoring = true;
-        const d = chat ? drafts.get(chat) : null;
-        edit.text = d?.text ?? "";
-        files = d?.files ?? [];
+        edit.text = chat?.draftText ?? "";
+        files = chat?.draftFiles ?? [];
         edit.cursorPosition = edit.length;
         restoring = false;
         menu = "";
