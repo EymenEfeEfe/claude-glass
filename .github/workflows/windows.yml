@@ -1,10 +1,10 @@
-name: windows
+name: Fresco for Windows
 on:
   pull_request:
   push:
     branches: [main]
 jobs:
-  dene:
+  test:
     runs-on: windows-latest
     timeout-minutes: 15
     env:
@@ -14,20 +14,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Kur
-        run: windows\kur.ps1
-      - name: Arayuzu sahte Claude ile gez
+      - name: Install
+        run: windows\install.ps1
+      - name: Exercise the interface with a simulated CLI
         run: |
-          & "$env:LOCALAPPDATA\Claude Glass\python\Scripts\python.exe" windows\test\duman.py resimler
+          & "$env:LOCALAPPDATA\Fresco\python\Scripts\python.exe" windows\test\smoke.py screenshots
           exit $LASTEXITCODE
-      - name: Gercek Claude Code cevap veriyor mu (giris yapmadan)
+      - name: Check the installed Claude Code CLI
         run: |
           npm install -g --silent @anthropic-ai/claude-code
-          & "$env:LOCALAPPDATA\Claude Glass\python\Scripts\python.exe" windows\test\duman.py resimler --gercek
+          & "$env:LOCALAPPDATA\Fresco\python\Scripts\python.exe" windows\test\smoke.py screenshots --real
           exit $LASTEXITCODE
-      - name: Kisayoldan ac
+      - name: Open the Start menu shortcut
         run: |
-          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Claude Glass.lnk'
+          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Fresco.lnk'
           Start-Process $link
           Start-Sleep 12
           Start-Process $link
@@ -36,17 +36,17 @@ jobs:
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $p = New-Object System.Drawing.Bitmap $b.Width, $b.Height
           [System.Drawing.Graphics]::FromImage($p).CopyFromScreen(0, 0, 0, 0, $p.Size)
-          $p.Save("$pwd\resimler\4-ekran.png")
-          $open = @(Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq 'Claude')
-          "acik pencere: $($open.Count)"
+          $p.Save("$pwd\screenshots\4-desktop.png")
+          $open = @(Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq 'Fresco')
+          "Open windows: $($open.Count)"
           if ($open.Count -ne 1) { exit 1 }
           Get-Process pythonw | Stop-Process
-      - name: Kaldir
+      - name: Uninstall
         run: |
-          windows\kur.ps1 -Kaldir
-          if (Test-Path "$env:LOCALAPPDATA\Claude Glass\python") { exit 1 }
+          windows\install.ps1 -Uninstall
+          if (Test-Path "$env:LOCALAPPDATA\Fresco\python") { exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: resimler
-          path: resimler
+          name: screenshots
+          path: screenshots

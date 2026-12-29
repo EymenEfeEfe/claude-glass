@@ -1,0 +1,5 @@
+singleton App 1.0 App.qml
+singleton I18n 1.0 I18n.qml
+singleton Look 1.0 Look.qml
+Chat 1.0 Chat.qml
+Main 1.0 Main.qml
