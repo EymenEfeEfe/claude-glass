@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Open Fresco or raise its existing window.
+# fresco install adds a desktop entry.
+# fresco uninstall removes it.
+dir=$(dirname "$(dirname "$(realpath "$0")")")
+entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/fresco.desktop"
+case "$1" in
+install)
+    mkdir -p "$(dirname "$entry")"
+    printf '%s\n' '[Desktop Entry]' Type=Application 'Name=Fresco' 'Comment=Desktop interface for Claude Code' "Exec=\"$dir/bin/fresco\"" Icon=applications-development Terminal=false 'Categories=Development;' StartupWMClass=fresco > "$entry"
+    echo "Desktop entry installed"; exit ;;
+uninstall) rm -f "$entry"; echo "Desktop entry removed"; exit ;;
+esac
+timeout 2 qs ipc -p "$dir/shell.qml" call app front >/dev/null 2>&1 && exit
+# Include user-installed commands.
+export PATH="$HOME/.npm-global/bin:$HOME/.local/bin:$PATH"
+command -v claude >/dev/null || { echo "Install Claude Code and sign in first."; exit 1; }
+exec qs -n -p "$dir/shell.qml"

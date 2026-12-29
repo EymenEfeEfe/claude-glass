@@ -1,56 +1,38 @@
-# Claude Glass
+# Fresco
 
-Claude Code için cam arayüz: Rönesans tablolarının üstünde yüzen Liquid Glass parçaları. Linux'ta [Quickshell](https://quickshell.org) ile, Windows'ta Python ve Qt ile çalışır.
+Fresco is a desktop interface for Claude Code on Linux and Windows. This is not an official product and is not affiliated with Anthropic.
 
-*A Liquid Glass desktop interface for Claude Code on Linux and Windows, floating over Renaissance paintings. The UI is in Turkish.*
+![Fresco home screen](screenshots/home.jpg)
 
-![Açılış ekranı](ekran/acilis.jpg)
+| Chat | Permission request |
+| --- | --- |
+| ![Conversation](screenshots/chat.jpg) | ![Permission card](screenshots/permission.jpg) |
 
-| Sohbet | İzin isteği |
-|---|---|
-| ![Sohbet](ekran/sohbet.jpg) | ![İzin](ekran/izin.jpg) |
+Fresco uses your existing Claude Code sign-in. Resume saved conversations, attach files and images, review tool requests, and track five-hour and weekly usage against a backdrop of Renaissance paintings.
 
-## Neler var
-- Kendi Claude Code girişinle çalışır, ayrı API anahtarı gerekmez
-- Eski sohbetlerini listeler ve kaldığı yerden devam eder
-- Claude dosya yazmadan ya da komut çalıştırmadan önce ne yapacağını gösterip sorar; geri alınamayabilecek komutlarda uyarır
-- Model ve izin seçimi, `/` komutları, resim ve dosya ekleme
-- 5 saatlik ve haftalık limit göstergesi
-- Dört tablo: Atina Okulu, Kana'da Düğün, Babil Kulesi, Karda Avcılar
+## Linux
 
-## Windows'ta kurulum
-Gerekenler: Windows 10 ya da 11, [Python 3.10+](https://www.python.org/downloads/) (`winget install Python.Python.3.13`) ve giriş yapılmış [Claude Code](https://claude.com/claude-code).
+Install Quickshell, Qt 6, Python 3 and Claude Code. Sign in with the Claude Code CLI, then run `bin/fresco`. Run `bin/fresco install` to add a desktop entry or `bin/fresco uninstall` to remove it. Optional integrations use zenity for file selection, wl-clipboard for pasted images and libnotify for notifications. The interface uses Inter, Material Symbols Rounded and JetBrainsMono Nerd Font.
 
-1. Bu sayfadan **Code > Download ZIP** ile indir ve kalıcı bir klasöre çıkar.
-2. `windows\kur.bat` dosyasına çift tıkla.
-3. Başlat menüsünden **Claude Glass** aç.
+## Windows
 
-Klasörü taşırsan `kur.bat`'ı bir daha çalıştır. Kaldırmak için: `windows\kur.bat -Kaldir`
+Install Python 3.10 or later and sign in with Claude Code. Extract Fresco to a permanent folder and run `windows\install.bat`. Open Fresco from the Start menu. Run the installer again after moving the folder, or run `windows\install.bat -Uninstall` to remove the shortcuts and Python environment.
 
-## Linux'ta kurulum
-Gerekenler: `quickshell` (git sürümü), Qt 6, Python 3 ve giriş yapılmış [Claude Code](https://claude.com/claude-code).
-Yazı tipleri: Inter, Material Symbols Rounded, JetBrainsMono Nerd Font.
-İsteğe bağlı: `zenity` (dosya seçme), `wl-clipboard` (resim yapıştırma), `libnotify` (bildirim).
+## Language and appearance
 
-```bash
-git clone https://github.com/EymenEfeEfe/claude-glass
-cd claude-glass
-bin/claude-glass        # açar
-bin/claude-glass kur    # uygulama menüsüne ekler
-```
+English, Spanish, Turkish and German are available. Fresco starts in the system language and falls back to English. Click the language code in the sidebar footer to cycle languages. On Linux, use `qs ipc -p shell.qml call app language de` from this folder to switch a running instance. On Windows, run the installed Python interpreter with `windows/fresco.py --language de`.
 
-## Kısayollar
-| Tuş | İş |
-|---|---|
-| `Enter` / `Shift+Enter` | Gönder / alt satır |
-| `Ctrl+N` | Yeni sohbet |
-| `Ctrl+K` | Sohbetlerde ara |
-| `Ctrl+B` | Kenar çubuğu |
-| `Ctrl+G` | Sıradaki tablo |
-| `Esc` | Durdur |
+Place a white-on-transparent PNG at `~/.config/fresco/logo.png` to replace the animated rays. On Windows, use the same path relative to your user folder.
 
-## Bilinmesi gerekenler
-- Linux'ta Arch, Hyprland ve NVIDIA üzerinde denendi. Windows sürümü GitHub'ın Windows makinesinde otomatik denenir, gerçek bir bilgisayarda henüz denenmedi.
-- Resmî bir Anthropic ürünü değildir. Claude, Anthropic'in markasıdır.
-- Tablolar kamu malıdır, görseller Wikimedia Commons'tan.
-- Claude ile birlikte yazıldı.
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Enter / Shift+Enter | Send / insert a line break |
+| Ctrl+N | New chat |
+| Ctrl+K | Search chats |
+| Ctrl+B | Toggle sidebar |
+| Ctrl+G | Next painting |
+| Esc | Stop |
+
+The paintings are public-domain works sourced from Wikimedia Commons.

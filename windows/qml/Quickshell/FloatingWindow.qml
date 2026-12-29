@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Window
-import ClaudeGlass
+import Fresco
 
 // The app draws its own title bar and buttons, so the window has no frame of the system. Resizing
 // at the edges and maximizing without covering the taskbar are done here.

@@ -121,7 +121,7 @@ class Process(QObject):
     def fail(self, error):
         if error == QProcess.ProcessError.FailedToStart and self.process:
             if self._stderr:
-                self._stderr.feed(f"{self._command[0]} başlatılamadı: {self.process.errorString()}\n".encode())
+                self._stderr.feed(f"{self.process.errorString()}\n".encode())
             self.close(127, 1)
 
     def close(self, code, status):
@@ -206,9 +206,9 @@ class FileView(QPyQmlParserStatus):
     def writeAdapter(self):
         values = {p.name(): plain(self._adapter.property(p.name())) for p in self._adapter.own()}
         os.makedirs(os.path.dirname(self._path), exist_ok=True)
-        with open(self._path + ".yeni", "w", encoding="utf-8") as f:
+        with open(self._path + ".new", "w", encoding="utf-8") as f:
             json.dump(values, f, ensure_ascii=False)
-        os.replace(self._path + ".yeni", self._path)
+        os.replace(self._path + ".new", self._path)
 
     path = Property(str, lambda self: self._path, lambda self, v: setattr(self, "_path", v), notify=changed)
     adapter = Property(JsonAdapter, lambda self: self._adapter, lambda self, v: setattr(self, "_adapter", v), notify=changed)
